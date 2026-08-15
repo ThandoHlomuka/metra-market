@@ -620,9 +620,28 @@ function toggleSidebar() {
 }
 
 // Products Management
+function filterAdminProducts() {
+    renderProductsTable();
+}
+
 function renderProductsTable() {
     const tbody = document.getElementById('productsTable');
-    tbody.innerHTML = products.map(product => `
+    const searchTerm = (document.getElementById('adminProductSearch')?.value || '').toLowerCase().trim();
+    const statusFilter = document.getElementById('adminProductStatusFilter')?.value || 'all';
+
+    const list = products.filter(p => {
+        if (statusFilter !== 'all' && (p.status || 'active') !== statusFilter) return false;
+        if (!searchTerm) return true;
+        return [p.name, p.sku, p.desc, (p.tags || []).join(' ')]
+            .join(' ')
+            .toLowerCase()
+            .includes(searchTerm);
+    });
+
+    tbody.innerHTML = list.length > 0 ? list.map(product => {
+        const status = product.status === 'hidden' ? 'hidden' : 'active';
+        const statusLabel = status === 'hidden' ? 'Hidden' : 'Active';
+        return `
         <tr>
             <td class="product-icon-cell">
                 ${product.image
@@ -634,18 +653,62 @@ function renderProductsTable() {
             <td>${product.sku}</td>
             <td>R${product.price.toFixed(2)}</td>
             <td>${product.stock || '∞'}</td>
+            <td><span class="status-badge ${status}">${statusLabel}</span></td>
             <td>
                 <div class="action-btns">
+                    <button class="action-btn view" onclick="viewProduct(${product.id})" title="View on Store">
+                        <i class="fas fa-eye"></i>
+                    </button>
                     <button class="action-btn edit" onclick="editProduct(${product.id})" title="Edit">
                         <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="action-btn" onclick="toggleProductStatus(${product.id})" title="${status === 'hidden' ? 'Show on Store' : 'Hide from Store'}" style="color: ${status === 'hidden' ? '#228B22' : 'var(--gray)'};">
+                        <i class="fas ${status === 'hidden' ? 'fa-eye-slash' : 'fa-eye'}" style="${status === 'hidden' ? 'opacity:0.5;' : ''}"></i>
+                    </button>
+                    <button class="action-btn edit" onclick="duplicateProduct(${product.id})" title="Duplicate" style="color: #FFD700;">
+                        <i class="fas fa-copy"></i>
                     </button>
                     <button class="action-btn delete" onclick="deleteProduct(${product.id})" title="Delete">
                         <i class="fas fa-trash"></i>
                     </button>
                 </div>
             </td>
-        </tr>
-    `).join('');
+        </tr>`;
+    }).join('') : '<tr><td colspan="7" style="text-align:center; color: var(--gray); padding: 2rem;">No products match your filters</td></tr>';
+}
+
+// Open the product on the storefront (auto-opens the product modal via ?product=ID)
+function viewProduct(id) {
+    window.open(window.location.origin + '/index.html?product=' + encodeURIComponent(id), '_blank');
+}
+
+// Toggle whether a listing is visible on the storefront
+function toggleProductStatus(id) {
+    const product = products.find(p => String(p.id) === String(id));
+    if (!product) return;
+    product.status = product.status === 'hidden' ? 'active' : 'hidden';
+    saveProducts();
+    renderProductsTable();
+    updateDashboard();
+    showNotification(product.status === 'hidden' ? 'Product hidden from store' : 'Product is now visible on the store');
+}
+
+// Clone an existing listing into a new editable product
+function duplicateProduct(id) {
+    const product = products.find(p => String(p.id) === String(id));
+    if (!product) return;
+    const copy = Object.assign({}, product, {
+        id: Date.now(),
+        name: product.name + ' (Copy)',
+        sku: product.sku ? product.sku + '-COPY' : '',
+        reviews: [],
+        status: 'active'
+    });
+    products.push(copy);
+    saveProducts();
+    renderProductsTable();
+    updateDashboard();
+    showNotification('Product duplicated — edit it to customise');
 }
 
 function openProductModal() {

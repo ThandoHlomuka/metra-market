@@ -7,7 +7,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <title>Metra Market Admin | Dashboard</title>
-    <link rel="stylesheet" href="admin-styles.css?v=8.0.1">
+    <link rel="stylesheet" href="admin-styles.css?v=8.0.2">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-8b0dcea1312b09824907d9826bc2cd4b685bb10eccdc2d04a48b0efc7e7e1060243c673aae4f95f22d38a16fcae71ab4" crossorigin="anonymous">
     <script src="https://cdn.jsdelivr.net/npm/chart.js" integrity="sha384-8dbf0940c6cca015338166ad7dee823800a2da58dc0dd650d8ec5ccc60376c635e59efba0c284c4c125e99e77b667bc9" crossorigin="anonymous"></script>
@@ -234,9 +234,20 @@
             <section class="content-section" id="productsSection">
                 <div class="section-header">
                     <h3>Product Management</h3>
-                    <button class="btn-primary" onclick="openProductModal()">
-                        <i class="fas fa-plus"></i> Add Product
-                    </button>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                        <div class="search-box" style="min-width: 220px; flex: 0 1 300px;">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="adminProductSearch" placeholder="Search name, SKU, description or tags..." onkeyup="filterAdminProducts()">
+                        </div>
+                        <select id="adminProductStatusFilter" onchange="filterAdminProducts()" style="padding: 0.7rem 1rem; background: rgba(255,248,231,0.1); border: 1px solid rgba(255,248,231,0.2); border-radius: 10px; color: var(--light); font-size: 0.9rem; cursor: pointer;">
+                            <option value="all">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="hidden">Hidden</option>
+                        </select>
+                        <button class="btn-primary" onclick="openProductModal()">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                    </div>
                 </div>
                 <div class="table-container">
                     <table class="data-table">
@@ -247,6 +258,7 @@
                                 <th>SKU</th>
                                 <th>Price</th>
                                 <th>Stock</th>
+                                <th>Status</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -1614,7 +1626,7 @@
     </section>
 
     <script src="bobgo-sync-queue.js?v=8.0.0"></script>
-    <script src="admin-script.js?v=8.0.2"></script>
+    <script src="admin-script.js?v=8.0.3"></script>
 </body>
 </html>
 

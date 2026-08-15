@@ -823,6 +823,23 @@ function loadProducts() {
     }).catch(() => {});
 }
 
+// Open a product directly from the URL (?product=ID) — used by the admin "View on Store" action
+function openProductFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const pid = params.get('product');
+    if (!pid) return;
+    let tries = 0;
+    (function attempt() {
+        const found = Array.isArray(products) && products.some(p => String(p.id) === String(pid));
+        if (found) {
+            openProductModal(pid);
+            return;
+        }
+        tries++;
+        if (tries <= 15) setTimeout(attempt, 300);
+    })();
+}
+
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
     console.log('DOM Content Loaded - Initializing Metra Market...');
@@ -854,6 +871,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Always render products regardless of data loading errors
     renderProducts();
     console.log('Products rendered successfully');
+
+    openProductFromUrl();
 
     updateCart();
     updateWishlistCount();
@@ -1214,11 +1233,14 @@ function renderProducts() {
 
     console.log('✅ Rendering', products.length, 'products');
 
+    // Hide products marked as hidden in the admin panel
+    const visibleProducts = products.filter(p => p.status !== 'hidden');
+
     // Initialize filtered products
-    filteredProducts = [...products];
+    filteredProducts = [...visibleProducts];
 
     // Show only 8 products on homepage
-    const homepageProducts = products.slice(0, 8);
+    const homepageProducts = visibleProducts.slice(0, 8);
 
     grid.innerHTML = homepageProducts.map(product => `
         <div class="product-card" onclick="openProductModal(${product.id})">
@@ -1313,7 +1335,7 @@ function filterAndRenderProducts(searchTerm = '') {
 
 // Apply Filters
 function applyFilters(searchTerm, category, priceRange) {
-    let result = [...products];
+    let result = products.filter(p => p.status !== 'hidden');
     
     // Search filter
     if (searchTerm) {
@@ -1399,7 +1421,7 @@ function clearFilters() {
     if (priceEl) priceEl.value = 'all';
     if (sortEl) sortEl.value = 'default';
     
-    filteredProducts = [...products];
+    filteredProducts = products.filter(p => p.status !== 'hidden');
     currentSort = 'default';
     renderFilteredProducts();
 }

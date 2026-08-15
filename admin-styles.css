@@ -511,6 +511,16 @@ body {
     color: #228B22;
 }
 
+.status-badge.active {
+    background: rgba(34, 139, 34, 0.2);
+    color: #228B22;
+}
+
+.status-badge.hidden {
+    background: rgba(128, 128, 128, 0.2);
+    color: #8B8B8B;
+}
+
 /* Action Buttons */
 .action-btns {
     display: flex;
