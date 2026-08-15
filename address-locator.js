@@ -159,8 +159,9 @@ class AddressLocator {
 
             const response = await fetch(`${this.apiEndpoint}?${params.toString()}`, {
                 headers: {
-                    'User-Agent': 'MetraMarket/1.0'
-                }
+                    'User-Agent': 'MetraMarket/1.0 (https://www.metramarket.co.za)'
+                },
+                mode: 'cors'
             });
 
             if (!response.ok) {

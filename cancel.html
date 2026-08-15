@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -10,6 +10,7 @@
     <meta name="keywords" content="online shopping, South Africa, premium products, free shipping, PayFast">
     <meta name="language" content="English">
     <meta name="theme-color" content="#8B0000">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
@@ -26,9 +27,9 @@
     <meta property="twitter:title" content="Order Cancelled | Metra Market">
     <meta property="twitter:description" content="Your order was cancelled">
     <meta property="twitter:image" content="https://www.metramarket.co.za/twitter-image.jpg">
-    <link rel="stylesheet" href="styles.css?v=7.0.0">
+    <link rel="stylesheet" href="styles.css?v=8.0.0">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-8b0dcea1312b09824907d9826bc2cd4b685bb10eccdc2d04a48b0efc7e7e1060243c673aae4f95f22d38a16fcae71ab4" crossorigin="anonymous">
     <style>
         .cancel-page {
             min-height: 100vh;
@@ -174,7 +175,7 @@
             })
             .then(r => r.json())
             .then(data => {
-                console.log('✅ BobGo shipment updated to CANCELLED:', data);
+                console.log('âœ… BobGo shipment updated to CANCELLED:', data);
                 try {
                     const orders = JSON.parse(localStorage.getItem('metraOrders') || '[]');
                     const idx = orders.findIndex(o => String(o.id) === String(order.id));
@@ -186,9 +187,10 @@
                 } catch(e) { console.error('Local update error:', e); }
             })
             .catch(err => {
-                console.error('❌ BobGo status update failed:', err);
+                console.error('âŒ BobGo status update failed:', err);
             });
         }
     </script>
 </body>
 </html>
+

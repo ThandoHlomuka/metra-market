@@ -122,12 +122,16 @@ export default async function handler(req, res) {
  */
 async function verifyPayFastSignature(itnData) {
     // PayFast ITN validation requires posting data back to PayFast
-    // For now, we validate the signature format
-    // In production, you should validate with PayFast's ITN validation endpoint:
-    // https://www.payfast.co.za/eng/query/validate
+    // We validate both locally (signature match) and remotely (PayFast validation)
     
     const pfMerchantId = process.env.PAYFAST_MERCHANT_ID;
     const pfPassphrase = process.env.PAYFAST_PASSPHRASE;
+
+    // Verify merchant_id matches our configured merchant
+    if (pfMerchantId && itnData.merchant_id !== pfMerchantId) {
+        console.error('❌ Merchant ID mismatch:', itnData.merchant_id, 'vs', pfMerchantId);
+        return false;
+    }
 
     // Build parameter string for signature validation
     const paramList = {};
@@ -151,14 +155,26 @@ async function verifyPayFastSignature(itnData) {
         signatureString += `&passphrase=${encodeURIComponent(pfPassphrase)}`;
     }
 
-    // In production, validate by posting to PayFast validation endpoint
-    // For now, we check that the signature exists and is properly formatted
-    if (!itnData.signature || itnData.signature.length < 32) {
-        console.error('❌ Invalid signature format');
+    // Compute expected signature using MD5
+    const expectedSignature = crypto.createHash('md5').update(signatureString).digest('hex');
+
+    // Compare signatures (constant-time comparison to prevent timing attacks)
+    const providedSignature = itnData.signature || '';
+    if (providedSignature.length !== expectedSignature.length) {
+        console.error('❌ Signature length mismatch');
         return false;
     }
 
-    // Post to PayFast for validation (production)
+    const supplied = Buffer.from(providedSignature, 'hex');
+    const expected = Buffer.from(expectedSignature, 'hex');
+    if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
+        console.error('❌ Signature mismatch');
+        console.error('Expected:', expectedSignature);
+        console.error('Provided:', providedSignature);
+        return false;
+    }
+
+    // Validate by posting to PayFast validation endpoint
     try {
         const validationResponse = await fetch('https://www.payfast.co.za/eng/query/validate', {
             method: 'POST',

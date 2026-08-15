@@ -9,7 +9,7 @@ function getClientIP(req) {
            'unknown';
 }
 
-const FALLBACK_ADMIN = { username: 'ThandoHlomuka', password: 'Nozibusiso89' };
+const FALLBACK_ADMIN = null; // No hardcoded fallback - requires env vars
 
 function authorize(req) {
     const auth = req.headers['authorization'] || '';
@@ -29,8 +29,11 @@ function authorize(req) {
         const envUser = process.env.ADMIN_USERNAME;
         const envPass = process.env.ADMIN_PASSWORD;
 
-        const userOk = envUser && envPass ? user === envUser && pass === envPass
-                                           : user === FALLBACK_ADMIN.username && pass === FALLBACK_ADMIN.password;
+        if (!envUser || !envPass) {
+            return { authorized: false, error: 'Server admin credentials not configured' };
+        }
+
+        const userOk = user === envUser && pass === envPass;
         return userOk ? { authorized: true } : { authorized: false, error: 'Invalid credentials' };
     } catch {
         return { authorized: false, error: 'Authorization error' };

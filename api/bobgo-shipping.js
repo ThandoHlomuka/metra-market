@@ -55,6 +55,31 @@ function getServiceCodeDetails(courierCode, serviceCode) {
 }
 
 export default async function handler(req, res) {
+    // Set security headers
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+    // CORS - restrict to known origins
+    const origin = req.headers.origin || '';
+    const allowedOrigins = [
+        process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+        process.env.BASE_URL || null,
+        'http://localhost:3000',
+        'http://localhost:8080'
+    ].filter(Boolean);
+
+    if (allowedOrigins.includes(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+    }
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+    if (req.method === 'OPTIONS') {
+        return res.status(204).end();
+    }
+
     // Allow GET for service code map, POST for shipping calculations
     if (req.method === 'GET') {
         // Return service code map

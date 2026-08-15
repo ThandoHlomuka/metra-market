@@ -3223,7 +3223,7 @@ function handleLogin(event) {
         const storedUsername = (u.username || '').toLowerCase();
         const emailMatch = storedEmail === email || storedUsername === email;
         const passwordMatch = u.password === password;
-        console.log('Checking user:', { storedEmail, storedUsername, emailMatch, passwordMatch });
+        // User validation (credentials not logged for security)
         return emailMatch && passwordMatch;
     });
 
@@ -3247,7 +3247,6 @@ function handleLogin(event) {
         showNotification('Welcome back, ' + user.name + '!');
         trackEvent('user_login', { userId: user.id });
     } else {
-        console.log('Login failed - user not found or password mismatch');
         showNotification('Invalid credentials. Please check your email and password.');
     }
 }
@@ -3435,7 +3434,7 @@ function handleForgotPassword(event) {
     // In production, send email with reset link
     // For demo, show token in console
     console.log('Password reset email sent');
-    console.log('Reset Link:', window.location.origin + '/reset-password.html?token=' + resetToken);
+    // Reset link sent via email (token not logged for security)
     
     // Show success message
     document.getElementById('forgotPasswordForm').style.display = 'none';

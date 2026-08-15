@@ -8,8 +8,50 @@
  */
 
 export default async function handler(req, res) {
+    // Set security headers
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+    // CORS - restrict to known origins
+    const origin = req.headers.origin || '';
+    const allowedOrigins = [
+        process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+        process.env.BASE_URL || null,
+        'http://localhost:3000',
+        'http://localhost:8080'
+    ].filter(Boolean);
+
+    if (allowedOrigins.includes(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+    }
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+    if (req.method === 'OPTIONS') {
+        return res.status(204).end();
+    }
+
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method not allowed' });
+    }
+
+    // Rate limiting
+    const clientIP = req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || 'unknown';
+    if (!global.rateLimits) global.rateLimits = new Map();
+    const now = Date.now();
+    const windowMs = 60 * 1000;
+    const maxRequests = 20;
+    const key = `${clientIP}:mailgun`;
+    const bucket = global.rateLimits.get(key);
+    if (!bucket || now - bucket.start > windowMs) {
+        global.rateLimits.set(key, { count: 1, start: now });
+    } else {
+        bucket.count++;
+        if (bucket.count > maxRequests) {
+            return res.status(429).json({ error: 'Rate limit exceeded' });
+        }
     }
 
     const apiKey = (process.env.MAILGUN_API_KEY || '').trim();

@@ -1,10 +1,12 @@
 <!DOCTYPE html>
+<!-- ⚠️ SECURITY WARNING: This file stores Mailgun API keys in localStorage and allows sending emails directly from the browser. 
+     REMOVE FROM PRODUCTION DEPLOYMENTS or restrict access server-side. Add to .gitignore and deploy only in development. -->
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Test Mailgun Email - Metra Market</title>
-    <link rel="stylesheet" href="styles.css?v=7.0.0">
+    <link rel="stylesheet" href="styles.css?v=8.0.0">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -220,7 +222,7 @@
 
             <div class="form-group">
                 <label><i class="fas fa-envelope"></i> Recipient Email</label>
-                <input type="email" id="recipient" value="thandohlomuka8@gmail.com" required>
+                <input type="email" id="recipient" placeholder="recipient@example.com" required>
             </div>
 
             <div class="form-group">

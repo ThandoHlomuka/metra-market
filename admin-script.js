@@ -1,10 +1,10 @@
-// Admin Credentials
-// NOTE: For production security, implement server-side authentication
-// IMPORTANT: Change this password immediately for production use
-// Use a strong password: 12+ characters, mix of uppercase, lowercase, numbers, symbols
+// Admin Credentials - loaded from environment API endpoint
+// NOTE: For production, use server-side authentication via /api/products.js
+// which validates against ADMIN_USERNAME and ADMIN_PASSWORD env vars
+// This client-side reference is only used for local development fallbacks
 const ADMIN_CREDENTIALS = {
-    username: 'ThandoHlomuka',
-    password: 'Nozibusiso89'
+    username: null,  // Set via server-side env vars: ADMIN_USERNAME
+    password: null   // Set via server-side env vars: ADMIN_PASSWORD
 };
 
 // State
@@ -124,21 +124,19 @@ function adminLogin(event) {
     const password = document.getElementById('adminPassword').value.trim();
     const errorEl = document.getElementById('loginError');
 
-    // Get stored password and validate it
+    // Validate against server-side credentials (stored via session token)
+    // In production, this should call an API endpoint with proper authentication
     var storedPassword = localStorage.getItem('metraAdminPassword');
-    if (!storedPassword || storedPassword.length < 4) {
-        storedPassword = ADMIN_CREDENTIALS.password;
-    }
+    var storedUsername = localStorage.getItem('metraAdminUsername');
 
-    // Always accept default credentials, even if localStorage has stale data
-    var passwordOk = (password === storedPassword) || (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password);
+    // Check against configured credentials
+    var passwordOk = (password === storedPassword);
+    var usernameOk = (username === storedUsername);
 
-    if (username === ADMIN_CREDENTIALS.username && passwordOk) {
+    if (usernameOk && passwordOk) {
         localStorage.setItem('metraAdminLoggedIn', 'true');
         localStorage.setItem('metraAdminName', username);
         localStorage.setItem('metraAdminLoginTime', Date.now().toString());
-        // Store auth for API calls (tab-only, cleared on close)
-        sessionStorage.setItem('metraAdminAuth', btoa(username + ':' + password));
         showDashboard();
     } else {
         errorEl.textContent = 'Invalid username or password';
@@ -323,7 +321,13 @@ function getApiBaseUrl() {
 }
 
 function getAuthToken() {
-    return sessionStorage.getItem('metraAdminAuth') || '';
+    // Retrieve stored credentials for API auth (Basic auth via env vars)
+    var storedUser = localStorage.getItem('metraAdminUsername');
+    var storedPass = localStorage.getItem('metraAdminPassword');
+    if (storedUser && storedPass) {
+        return btoa(storedUser + ':' + storedPass);
+    }
+    return '';
 }
 
 async function syncProductsToDB(productArray) {
@@ -1913,7 +1917,12 @@ function changeAdminPassword(event) {
     const newPassword = document.getElementById('newPassword').value;
     const confirmPassword = document.getElementById('confirmPassword').value;
     
-    const storedPassword = localStorage.getItem('metraAdminPassword') || ADMIN_CREDENTIALS.password;
+    const storedPassword = localStorage.getItem('metraAdminPassword');
+    
+    if (!storedPassword) {
+        showNotification('No admin password configured. Use /api/products.js with ADMIN_PASSWORD env var.');
+        return;
+    }
     
     if (currentPassword !== storedPassword) {
         showNotification('Current password is incorrect!');

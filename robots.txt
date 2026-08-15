@@ -10,5 +10,12 @@ Disallow: /admin.html
 Disallow: /success.html
 Disallow: /cancel.html
 
+# Disallow test pages (security risk - store API keys in localStorage)
+Disallow: /test-email.html
+Disallow: /test-courier-service-codes.html
+
+# Disallow API endpoints from indexing
+Disallow: /api/
+
 # Crawl-delay for polite crawling
 Crawl-delay: 1

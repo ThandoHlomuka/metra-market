@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+
 /**
  * PayFast Payment Processing Proxy
  * This serverless function securely creates PayFast payment requests
@@ -89,7 +91,6 @@ export default async function handler(req, res) {
                 .map(key => `${key}=${encodeURIComponent(payfastData[key])}`)
                 .join('&');
             
-            const crypto = require('crypto');
             payfastData.signature = crypto
                 .createHash('md5')
                 .update(paramString + `&passphrase=${encodeURIComponent(passphrase)}`)

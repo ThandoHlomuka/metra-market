@@ -1,15 +1,16 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
     <title>Metra Market Admin | Dashboard</title>
-    <link rel="stylesheet" href="admin-styles.css">
+    <link rel="stylesheet" href="admin-styles.css?v=8.0.0">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-8b0dcea1312b09824907d9826bc2cd4b685bb10eccdc2d04a48b0efc7e7e1060243c673aae4f95f22d38a16fcae71ab4" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" integrity="sha384-8dbf0940c6cca015338166ad7dee823800a2da58dc0dd650d8ec5ccc60376c635e59efba0c284c4c125e99e77b667bc9" crossorigin="anonymous"></script>
 </head>
 <body>
     <!-- Login Screen -->
@@ -789,7 +790,7 @@
                         <div class="stat-info">
                             <h3 id="totalVisitors">0</h3>
                             <p>Total Visitors</p>
-                            <span id="visitorsChange" style="color: #228B22; font-size: 0.85rem;">↑ 0%</span>
+                            <span id="visitorsChange" style="color: #228B22; font-size: 0.85rem;">â†‘ 0%</span>
                         </div>
                     </div>
                     <div class="stat-card">
@@ -799,7 +800,7 @@
                         <div class="stat-info">
                             <h3 id="activeUsers">0</h3>
                             <p>Active Users</p>
-                            <span id="usersChange" style="color: #228B22; font-size: 0.85rem;">↑ 0%</span>
+                            <span id="usersChange" style="color: #228B22; font-size: 0.85rem;">â†‘ 0%</span>
                         </div>
                     </div>
                     <div class="stat-card">
@@ -809,7 +810,7 @@
                         <div class="stat-info">
                             <h3 id="conversionRate">0%</h3>
                             <p>Conversion Rate</p>
-                            <span id="conversionChange" style="color: #228B22; font-size: 0.85rem;">↑ 0%</span>
+                            <span id="conversionChange" style="color: #228B22; font-size: 0.85rem;">â†‘ 0%</span>
                         </div>
                     </div>
                     <div class="stat-card">
@@ -819,7 +820,7 @@
                         <div class="stat-info">
                             <h3 id="avgOrderValue">R0</h3>
                             <p>Avg Order Value</p>
-                            <span id="aovChange" style="color: #228B22; font-size: 0.85rem;">↑ 0%</span>
+                            <span id="aovChange" style="color: #228B22; font-size: 0.85rem;">â†‘ 0%</span>
                         </div>
                     </div>
                 </div>
@@ -1026,7 +1027,7 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label>Recipient Email</label>
-                                <input type="email" id="testEmailTo" value="thandohlomuka8@gmail.com" required>
+                                <input type="email" id="testEmailTo" placeholder="recipient@example.com" required>
                             </div>
                             <div class="form-group">
                                 <label>Email Type</label>
@@ -1325,7 +1326,7 @@
                         </div>
                         <div class="form-group">
                             <label>Icon (Emoji)</label>
-                            <input type="text" id="productIcon" placeholder="📦" required>
+                            <input type="text" id="productIcon" placeholder="ðŸ“¦" required>
                         </div>
                     </div>
                     <div class="form-group">
@@ -1537,7 +1538,7 @@
                                 <h4 style="color: #333; font-size: 0.85rem; margin-bottom: 0.75rem;"><i class="fab fa-google"></i> Google Search Preview</h4>
                                 <div style="font-family: Arial, sans-serif;">
                                     <div style="color: #1a0dab; font-size: 1.1rem; font-weight: 500; margin-bottom: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="googlePreviewTitle">Your Product Title</div>
-                                    <div style="color: #006621; font-size: 0.85rem; margin-bottom: 0.25rem;">metramarket.co.za <span style="color: #5f6368;">› products › </span><span id="googlePreviewSlug">slug</span></div>
+                                    <div style="color: #006621; font-size: 0.85rem; margin-bottom: 0.25rem;">metramarket.co.za <span style="color: #5f6368;">â€º products â€º </span><span id="googlePreviewSlug">slug</span></div>
                                     <div style="color: #545454; font-size: 0.85rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;" id="googlePreviewDesc">Your meta description will appear here...</div>
                                 </div>
                             </div>
@@ -1621,7 +1622,9 @@
         </div>
     </section>
 
-    <script src="bobgo-sync-queue.js?v=1.0.0"></script>
-    <script src="admin-script.js"></script>
+    <script src="bobgo-sync-queue.js?v=8.0.0"></script>
+    <script src="admin-script.js?v=8.0.0"></script>
 </body>
 </html>
+
+
