@@ -1398,7 +1398,7 @@ function clearFilters() {
 
 // Cart Functions
 function addToCart(productId) {
-    const product = products.find(p => p.id === productId);
+    const product = products.find(p => String(p.id) === String(productId));
     if (!product) return;
 
     const hasVariants = product.variants && Array.isArray(product.variants) && product.variants.length > 0;
@@ -2653,13 +2653,22 @@ function sendInvoiceViaWhatsApp(invoice) {
 }
 
 // Wishlist Functions
+function wishlistHas(productId) {
+    return wishlist.some(function (w) { return String(w) === String(productId); });
+}
+
+function getWishlistProducts() {
+    if (!Array.isArray(products)) return [];
+    return products.filter(function (p) { return wishlistHas(p.id); });
+}
+
 function addToWishlist(productId) {
-    if (!productId) {
+    if (productId === undefined || productId === null || productId === '') {
         showNotification('Invalid product');
         return;
     }
     
-    if (wishlist.includes(productId)) {
+    if (wishlistHas(productId)) {
         showNotification('Already in wishlist');
         return;
     }
@@ -2674,9 +2683,9 @@ function addToWishlist(productId) {
 }
 
 function removeFromWishlist(productId) {
-    if (!productId) return;
+    if (productId === undefined || productId === null || productId === '') return;
     
-    const index = wishlist.indexOf(productId);
+    const index = wishlist.findIndex(function (w) { return String(w) === String(productId); });
     if (index > -1) {
         wishlist.splice(index, 1);
         saveWishlist();
@@ -2720,7 +2729,7 @@ function handleWishlistClick(productId, button) {
         return;
     }
 
-    if (wishlist.includes(productId)) {
+    if (wishlistHas(productId)) {
         // Already in wishlist - remove it
         removeFromWishlist(productId);
         button.innerHTML = '<i class="fas fa-heart"></i> Add to Wishlist';
@@ -2736,6 +2745,20 @@ function openWishlistModal() {
     const existingModal = document.getElementById('wishlistModal');
     if (existingModal) existingModal.remove();
 
+    // If products are not loaded yet, load them and retry (bounded retry)
+    if (!products || products.length === 0) {
+        window._wishlistRetryCount = (window._wishlistRetryCount || 0) + 1;
+        if (window._wishlistRetryCount > 3) {
+            window._wishlistRetryCount = 0;
+        } else {
+            loadProducts();
+            showNotification('Loading your wishlist...');
+            setTimeout(openWishlistModal, 300);
+            return;
+        }
+    }
+    window._wishlistRetryCount = 0;
+
     const modal = document.createElement('div');
     modal.className = 'product-modal active';
     modal.id = 'wishlistModal';
@@ -2743,7 +2766,7 @@ function openWishlistModal() {
     // Force reflow for animation
     setTimeout(() => modal.classList.add('active'), 10);
 
-    const wishlistProducts = products.filter(p => wishlist.includes(p.id));
+    const wishlistProducts = getWishlistProducts();
 
     modal.innerHTML = `
         <div class="modal-content" style="max-width: 900px; max-height: 85vh; background: #1a0a0a;">
@@ -3557,7 +3580,7 @@ function switchProfileTab(tab) {
             ` : '<p class="empty-cart">No orders yet</p>';
             break;
         case 'wishlist':
-            const wishlistProducts = products.filter(p => wishlist.includes(p.id));
+            const wishlistProducts = getWishlistProducts();
             content.innerHTML = wishlistProducts.length > 0 ? `
                 <div class="products-grid">
                     ${wishlistProducts.map(product => `
@@ -3927,7 +3950,7 @@ function openProductModal(productId) {
 
     if (!modal || !overlay || !modalBody) return;
 
-    const isWishlisted = wishlist.includes(product.id);
+    const isWishlisted = wishlistHas(product.id);
 
     const allImages = [];
     if (product.gallery && product.gallery.length > 0) {
