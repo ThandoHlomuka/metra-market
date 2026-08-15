@@ -1,11 +1,6 @@
-// Admin Credentials - loaded from environment API endpoint
-// NOTE: For production, use server-side authentication via /api/products.js
-// which validates against ADMIN_USERNAME and ADMIN_PASSWORD env vars
-// This client-side reference is only used for local development fallbacks
-const ADMIN_CREDENTIALS = {
-    username: null,  // Set via server-side env vars: ADMIN_USERNAME
-    password: null   // Set via server-side env vars: ADMIN_PASSWORD
-};
+// Admin credentials are validated server-side via /api/auth against the
+// ADMIN_USERNAME and ADMIN_PASSWORD environment variables. The returned
+// token (base64 "user:pass") is kept in sessionStorage for API calls.
 
 // State
 let products = [];
@@ -100,11 +95,6 @@ function sanitizeAllProducts() {
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
-    // Clean up any stale/corrupted stored password
-    var pwd = localStorage.getItem('metraAdminPassword');
-    if (pwd && pwd.length < 4) {
-        localStorage.removeItem('metraAdminPassword');
-    }
     checkAdminSession();
     startSessionMonitor();
 });
@@ -112,34 +102,59 @@ document.addEventListener('DOMContentLoaded', () => {
 // Check Admin Session
 function checkAdminSession() {
     const isAdmin = localStorage.getItem('metraAdminLoggedIn');
-    if (isAdmin === 'true') {
+    if (isAdmin === 'true' && sessionStorage.getItem('metraAdminToken')) {
         showDashboard();
+        return;
+    }
+    // Session flag exists but the auth token is gone (e.g. browser restart) -
+    // force a clean re-login.
+    if (isAdmin === 'true') {
+        localStorage.removeItem('metraAdminLoggedIn');
+        localStorage.removeItem('metraAdminName');
+        localStorage.removeItem('metraAdminLoginTime');
     }
 }
 
-// Admin Login
-function adminLogin(event) {
+// Admin Login - validates against server-side ADMIN_USERNAME / ADMIN_PASSWORD
+async function adminLogin(event) {
     event.preventDefault();
     const username = document.getElementById('adminUsername').value.trim();
     const password = document.getElementById('adminPassword').value.trim();
     const errorEl = document.getElementById('loginError');
 
-    // Validate against server-side credentials (stored via session token)
-    // In production, this should call an API endpoint with proper authentication
-    var storedPassword = localStorage.getItem('metraAdminPassword');
-    var storedUsername = localStorage.getItem('metraAdminUsername');
+    if (!username || !password) {
+        errorEl.textContent = 'Please enter username and password';
+        return;
+    }
 
-    // Check against configured credentials
-    var passwordOk = (password === storedPassword);
-    var usernameOk = (username === storedUsername);
+    let token;
+    try {
+        token = btoa(unescape(encodeURIComponent(username + ':' + password)));
+    } catch (e) {
+        errorEl.textContent = 'Invalid characters in credentials';
+        return;
+    }
 
-    if (usernameOk && passwordOk) {
-        localStorage.setItem('metraAdminLoggedIn', 'true');
-        localStorage.setItem('metraAdminName', username);
-        localStorage.setItem('metraAdminLoginTime', Date.now().toString());
-        showDashboard();
-    } else {
-        errorEl.textContent = 'Invalid username or password';
+    try {
+        const resp = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Authorization': 'Basic ' + token }
+        });
+        const data = await resp.json().catch(() => ({}));
+
+        if (resp.ok && data.authorized) {
+            sessionStorage.setItem('metraAdminToken', data.token || token);
+            localStorage.setItem('metraAdminLoggedIn', 'true');
+            localStorage.setItem('metraAdminName', username);
+            localStorage.setItem('metraAdminLoginTime', Date.now().toString());
+            showDashboard();
+        } else if (data.error === 'Server admin credentials not configured') {
+            errorEl.textContent = 'Admin credentials not configured on server. Set ADMIN_USERNAME and ADMIN_PASSWORD in Vercel.';
+        } else {
+            errorEl.textContent = 'Invalid username or password';
+        }
+    } catch (e) {
+        errorEl.textContent = 'Cannot reach server. Please try again.';
     }
 }
 
@@ -148,6 +163,7 @@ function adminLogout() {
     localStorage.removeItem('metraAdminLoggedIn');
     localStorage.removeItem('metraAdminName');
     localStorage.removeItem('metraAdminLoginTime');
+    sessionStorage.removeItem('metraAdminToken');
     window.location.reload();
 }
 
@@ -321,13 +337,9 @@ function getApiBaseUrl() {
 }
 
 function getAuthToken() {
-    // Retrieve stored credentials for API auth (Basic auth via env vars)
-    var storedUser = localStorage.getItem('metraAdminUsername');
-    var storedPass = localStorage.getItem('metraAdminPassword');
-    if (storedUser && storedPass) {
-        return btoa(storedUser + ':' + storedPass);
-    }
-    return '';
+    // Token returned by /api/auth after a successful login (Basic auth token).
+    // Kept in sessionStorage so it is not persisted across browser restarts.
+    return sessionStorage.getItem('metraAdminToken') || '';
 }
 
 async function syncProductsToDB(productArray) {
@@ -1912,36 +1924,7 @@ function testTrackingScripts() {
 
 function changeAdminPassword(event) {
     event.preventDefault();
-    
-    const currentPassword = document.getElementById('currentPassword').value;
-    const newPassword = document.getElementById('newPassword').value;
-    const confirmPassword = document.getElementById('confirmPassword').value;
-    
-    const storedPassword = localStorage.getItem('metraAdminPassword');
-    
-    if (!storedPassword) {
-        showNotification('No admin password configured. Use /api/products.js with ADMIN_PASSWORD env var.');
-        return;
-    }
-    
-    if (currentPassword !== storedPassword) {
-        showNotification('Current password is incorrect!');
-        return;
-    }
-    
-    if (newPassword !== confirmPassword) {
-        showNotification('New passwords do not match!');
-        return;
-    }
-    
-    if (newPassword.length < 6) {
-        showNotification('Password must be at least 6 characters!');
-        return;
-    }
-    
-    localStorage.setItem('metraAdminPassword', newPassword);
-    showNotification('Password changed successfully! Please login again.');
-    setTimeout(() => adminLogout(), 1500);
+    showNotification('Admin credentials are managed server-side via the ADMIN_USERNAME and ADMIN_PASSWORD environment variables. Update them in Vercel and redeploy.');
 }
 
 // Clear Data

@@ -567,21 +567,12 @@
 
                 <div class="settings-card">
                     <h4>Admin Credentials</h4>
-                    <form onsubmit="changeAdminPassword(event)">
-                        <div class="form-group">
-                            <label>Current Password</label>
-                            <input type="password" id="currentPassword" required>
-                        </div>
-                        <div class="form-group">
-                            <label>New Password</label>
-                            <input type="password" id="newPassword" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Confirm New Password</label>
-                            <input type="password" id="confirmPassword" required>
-                        </div>
-                        <button type="submit" class="btn-primary">Change Password</button>
-                    </form>
+                    <p style="color: var(--gray); font-size: 0.85rem; line-height: 1.6;">
+                        Admin login is validated against the <code>ADMIN_USERNAME</code> and
+                        <code>ADMIN_PASSWORD</code> environment variables on the server.
+                        To change your password, update those variables in Vercel
+                        (Project &rarr; Settings &rarr; Environment Variables) and redeploy.
+                    </p>
                 </div>
 
                 <div class="settings-card danger-zone">
@@ -1623,7 +1614,7 @@
     </section>
 
     <script src="bobgo-sync-queue.js?v=8.0.0"></script>
-    <script src="admin-script.js?v=8.0.0"></script>
+    <script src="admin-script.js?v=8.0.1"></script>
 </body>
 </html>
 
