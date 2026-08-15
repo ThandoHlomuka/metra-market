@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metra Market - Premium Online Shopping South Africa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=8.0.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <style>
+        .first-visit-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at top left, #0f0505 0%, #2d2d2d 40%, #1a1a1a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+
+        .first-visit-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-stars {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .loader-star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkleLoader var(--duration, 3s) ease-in-out infinite;
+        }
+
+        .loader-nebula {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.3;
+            animation: nebulaPulseLoader 8s ease-in-out infinite;
+        }
+
+        .loader-nebula-1 {
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.4), rgba(139, 0, 0, 0.6));
+            top: -150px;
+            left: -150px;
+        }
+
+        .loader-nebula-2 {
+            width: 350px;
+            height: 350px;
+            background: linear-gradient(135deg, rgba(220, 20, 60, 0.3), rgba(178, 34, 34, 0.5));
+            bottom: -150px;
+            right: -150px;
+        }
+
+        .loader-nebula-3 {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.4), rgba(218, 112, 214, 0.5));
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .loader-content {
+            text-align: center;
+            z-index: 1;
+        }
+
+        .loader-logo {
+            font-size: 4rem;
+            background: linear-gradient(135deg, #8B0000 0%, #DC143C 50%, #B22222 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulseGlowLoader 3s ease-in-out infinite;
+            margin-bottom: 2rem;
+        }
+
+        .loader-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8B0000 0%, #DC143C 50%, #B22222 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .loader-subtitle {
+            color: #8B7355;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .loader-progress {
+            width: 150px;
+            height: 3px;
+            background: rgba(255, 248, 231, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .loader-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #8B0000, #DC143C, #B22222);
+            transition: width 1.5s ease-in-out;
+        }
+
+        @keyframes twinkleLoader {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes nebulaPulseLoader {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+        }
+
+        @keyframes pulseGlowLoader {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+
+        @keyframes backgroundGradientLoader {
+            0% { background: radial-gradient(ellipse at top left, #0f0505 0%, #2d2d2d 40%, #1a1a1a 100%); }
+            100% { background: radial-gradient(ellipse at top left, #1a1a1a 0%, #2d2d2d 40%, #0f0505 100%); }
+        }
+
+        .first-visit-loader {
+            animation: backgroundGradientLoader 3s ease-in-out infinite;
+        }
+
+        .loader-orbit {
+            position: absolute;
+            border: 1px solid rgba(255, 248, 231, 0.1);
+            border-radius: 50%;
+            animation: rotateLoader 6s linear infinite;
+        }
+
+        .loader-planet {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FFD700;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+            animation: orbitPulseLoader 2s ease-in-out infinite;
+        }
+
+        @keyframes rotateLoader {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes orbitPulseLoader {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(0.8); opacity: 0.7; }
+        }
+
+        .loader-dust {
+            position: absolute;
+            width: 1.5px;
+            height: 1.5px;
+            background: rgba(255, 248, 231, 0.5);
+            border-radius: 50%;
+            animation: dustFloatLoader 10s linear infinite;
+        }
+
+        @keyframes dustFloatLoader {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(8px, -8px) rotate(90deg); }
+            50% { transform: translate(0, -15px) rotate(180deg); }
+            75% { transform: translate(-8px, -8px) rotate(270deg); }
+        }
+
+        body.loading-page {
+            overflow: hidden;
+        }
+
+        html.loaded {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="first-visit-loader" id="firstVisitLoader">
+        <div class="loader-stars" id="loaderStars"></div>
+        <div class="loader-nebula nebula-1"></div>
+        <div class="loader-nebula nebula-2"></div>
+        <div class="loader-nebula nebula-3"></div>
+        <div class="loader-content">
+            <div class="loader-logo">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <h1 class="loader-title">Metra Market</h1>
+            <p class="loader-subtitle">Discovering premium products, one cosmic click at a time</p>
+            <div class="loader-progress">
+                <div class="loader-progress-fill" id="loaderProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <main id="mainContent" style="display: none;">
+        <!-- Main website content will be displayed here after loading -->
+        <!-- You can either redirect or include the main index.html content here -->
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" integrity="sha384-KysPZzKfZjLrQHJkXbtnF7I2lJhG4F5j5t5j5t5j5t5j5t5j5t5j5t5j5t5j5t5j" crossorigin="anonymous" defer></script>
+    <script>
+        const loader = document.getElementById('firstVisitLoader');
+        const starsContainer = document.getElementById('loaderStars');
+        const progressFill = document.getElementById('loaderProgress');
+
+        function isFirstVisit() {
+            const visited = localStorage.getItem('metra_market_visited');
+            return !visited;
+        }
+
+        function markVisited() {
+            localStorage.setItem('metra_market_visited', 'true');
+        }
+
+        function createStars() {
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.classList.add('loader-star');
+                const size = Math.random() * 3;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const duration = 2 + Math.random() * 3;
+                
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = x + '%';
+                star.style.top = y + '%';
+                star.style.setProperty('--duration', duration + 's');
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        function createOrbits() {
+            for (let i = 0; i < 3; i++) {
+                const orbit = document.createElement('div');
+                orbit.classList.add('loader-orbit');
+                const size = 150 + i * 50;
+                orbit.style.width = size + 'px';
+                orbit.style.height = size + 'px';
+                orbit.style.top = '50%';
+                orbit.style.left = '50%';
+                orbit.style.transform = 'translate(-50%, -50%)';
+                orbit.style.animationDuration = (4 + i * 2) + 's';
+                
+                const planet = document.createElement('div');
+                planet.classList.add('loader-planet');
+                planet.style.top = -15 + 'px';
+                planet.style.left = '50%';
+                planet.style.transform = 'translateX(-50%)';
+                
+                orbit.appendChild(planet);
+                document.body.appendChild(orbit);
+            }
+        }
+
+        function createDust() {
+            for (let i = 0; i < 20; i++) {
+                const dust = document.createElement('div');
+                dust.classList.add('loader-dust');
+                dust.style.left = Math.random() * 100 + '%';
+                dust.style.top = Math.random() * 100 + '%';
+                dust.style.animationDelay = (Math.random() * 5) + 's';
+                document.body.appendChild(dust);
+            }
+        }
+
+        function startLoadingAnimation() {
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 1;
+                progressFill.style.width = progress + '%';
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    finishLoading();
+                }
+            }, 30);
+        }
+
+        function finishLoading() {
+            loader.classList.add('hidden');
+            document.body.classList.add('loading-page');
+            
+            setTimeout(() => {
+                loader.style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                
+                if (!isFirstVisit()) {
+                    window.location.href = '/';
+                }
+                
+                markVisited();
+                document.body.classList.remove('loading-page');
+                document.documentElement.classList.add('loaded');
+            }, 500);
+        }
+
+        if (isFirstVisit()) {
+            createStars();
+            createOrbits();
+            createDust();
+            
+            setTimeout(() => {
+                startLoadingAnimation();
+            }, 500);
+        } else {
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

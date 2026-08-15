@@ -185,9 +185,17 @@ body {
     background: rgba(255, 248, 231, 0.1);
 }
 
+.user-icon i {
+    color: var(--secondary);
+}
+
 .user-icon:hover {
     transform: scale(1.1);
     background: var(--primary);
+}
+
+.user-icon:hover i {
+    color: var(--light);
 }
 
 .user-icon.logged-in {
@@ -199,6 +207,10 @@ body {
     cursor: pointer;
     font-size: 1.3rem;
     transition: transform 0.3s;
+}
+
+.cart-icon i {
+    color: var(--secondary);
 }
 
 .cart-icon:hover {
@@ -225,6 +237,10 @@ body {
     display: none;
     cursor: pointer;
     font-size: 1.5rem;
+}
+
+.menu-toggle i {
+    color: var(--secondary);
 }
 
 /* Hero Section */
