@@ -2788,9 +2788,11 @@ function handleWishlistClick(productId, button) {
 }
 
 function openWishlistModal() {
-    // Remove existing modal if any
+    // Remove existing modal/overlay if any
     const existingModal = document.getElementById('wishlistModal');
     if (existingModal) existingModal.remove();
+    const existingOverlay = document.getElementById('wishlistModalOverlay');
+    if (existingOverlay) existingOverlay.remove();
 
     const modal = document.createElement('div');
     modal.className = 'product-modal active';
@@ -2798,6 +2800,16 @@ function openWishlistModal() {
     
     // Force reflow for animation
     setTimeout(() => modal.classList.add('active'), 10);
+
+    // The overlay must be a sibling of .product-modal (NOT inside it). When placed
+    // inside, the modal's transform makes the fixed overlay's containing block the
+    // modal box, so clicks outside the box can't close the modal. As a sibling it
+    // covers the whole viewport like the product modal's overlay.
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay active';
+    overlay.id = 'wishlistModalOverlay';
+    overlay.style.background = 'rgba(26, 10, 10, 0.95)';
+    overlay.onclick = closeWishlistModal;
 
     const wishlistProducts = getWishlistProducts();
 
@@ -2858,15 +2870,17 @@ function openWishlistModal() {
                 `}
             </div>
         </div>
-        <div class="modal-overlay active" onclick="closeWishlistModal()" style="background: rgba(26, 10, 10, 0.95);"></div>
     `;
 
+    document.body.appendChild(overlay);
     document.body.appendChild(modal);
 }
 
 function closeWishlistModal() {
     const modal = document.getElementById('wishlistModal');
     if (modal) modal.remove();
+    const overlay = document.getElementById('wishlistModalOverlay');
+    if (overlay) overlay.remove();
 }
 
 function clearWishlist() {
