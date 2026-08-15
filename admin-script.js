@@ -94,10 +94,42 @@ function sanitizeAllProducts() {
 }
 
 // Initialize
-document.addEventListener('DOMContentLoaded', () => {
-    checkAdminSession();
+document.addEventListener('DOMContentLoaded', async () => {
+    const tokenResult = await tryTokenLogin();
+    if (tokenResult === 'invalid') {
+        const errorEl = document.getElementById('loginError');
+        if (errorEl) errorEl.textContent = 'Invalid or expired admin link. Please log in with your credentials.';
+    }
+    if (tokenResult !== 'ok') checkAdminSession();
     startSessionMonitor();
 });
+
+// Secret-token login via a unique admin link: /admin.html#token=TOKEN
+// The token is validated server-side against ADMIN_ACCESS_TOKEN.
+async function tryTokenLogin() {
+    const match = (window.location.hash || '').match(/[#&]token=([A-Za-z0-9_-]+)/);
+    if (!match) return 'none';
+    const token = match[1];
+    try {
+        const resp = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: token })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.authorized) {
+            sessionStorage.setItem('metraAdminToken', data.token);
+            localStorage.setItem('metraAdminLoggedIn', 'true');
+            localStorage.setItem('metraAdminName', 'Admin');
+            localStorage.setItem('metraAdminLoginTime', Date.now().toString());
+            showDashboard();
+            return 'ok';
+        }
+        return 'invalid';
+    } catch (e) {
+        return 'none';
+    }
+}
 
 // Check Admin Session
 function checkAdminSession() {

@@ -59,13 +59,37 @@ export default async function handler(req, res) {
         return res.status(429).json({ error: 'Too many requests. Please try again later.' });
     }
 
+    const envUser = process.env.ADMIN_USERNAME;
+    const envPass = process.env.ADMIN_PASSWORD;
+    const accessToken = process.env.ADMIN_ACCESS_TOKEN;
+
+    // Secret-token login (unique admin link): POST { token }
+    // Validates against ADMIN_ACCESS_TOKEN and returns a Basic auth token for
+    // subsequent /api/products calls.
+    if (accessToken) {
+        let body = null;
+        try {
+            body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || null);
+        } catch {
+            body = null;
+        }
+        if (body && typeof body.token === 'string' && body.token) {
+            if (!envUser || !envPass) {
+                return res.status(503).json({ error: 'Server admin credentials not configured' });
+            }
+            if (body.token === accessToken) {
+                const basic = Buffer.from(envUser + ':' + envPass).toString('base64');
+                return res.status(200).json({ authorized: true, token: basic });
+            }
+            return res.status(401).json({ authorized: false, error: 'Invalid credentials' });
+        }
+    }
+
     const auth = req.headers['authorization'] || '';
     if (!auth.startsWith('Basic ')) {
         return res.status(401).json({ error: 'Missing or invalid authorization' });
     }
 
-    const envUser = process.env.ADMIN_USERNAME;
-    const envPass = process.env.ADMIN_PASSWORD;
     if (!envUser || !envPass) {
         return res.status(503).json({ error: 'Server admin credentials not configured' });
     }
