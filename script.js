@@ -806,11 +806,19 @@ function loadProducts() {
     }
     fetch(window.location.origin + '/api/products').then(r => r.ok ? r.json() : null).then(data => {
         if (data && data.products && Array.isArray(data.products) && data.products.length > 0) {
-            products = data.products;
-            sanitizeAllProducts();
-            localStorage.setItem('metraProducts', JSON.stringify(products));
-            if (typeof renderProducts === 'function') renderProducts();
-            if (typeof renderFilteredProducts === 'function') renderFilteredProducts();
+            // Only overwrite the catalogue with DB data if it is newer than the local copy.
+            // Without this check, a stale/partial DB sync would clobber the full local catalogue
+            // and break wishlist/cart lookups that reference the locally managed products.
+            const localTs = parseInt(localStorage.getItem('metraProductsTimestamp') || '0', 10);
+            const dbTs = data.updatedAt ? new Date(data.updatedAt).getTime() : 0;
+            if (dbTs > 0 && dbTs >= localTs) {
+                products = data.products;
+                sanitizeAllProducts();
+                localStorage.setItem('metraProducts', JSON.stringify(products));
+                localStorage.setItem('metraProductsTimestamp', dbTs.toString());
+                if (typeof renderProducts === 'function') renderProducts();
+                if (typeof renderFilteredProducts === 'function') renderFilteredProducts();
+            }
         }
     }).catch(() => {});
 }
@@ -2653,13 +2661,30 @@ function sendInvoiceViaWhatsApp(invoice) {
 }
 
 // Wishlist Functions
-function wishlistHas(productId) {
-    return wishlist.some(function (w) { return String(w) === String(productId); });
+function wishlistItemId(w) {
+    return (w && typeof w === 'object' && w.id !== undefined) ? w.id : w;
 }
 
+function wishlistHas(productId) {
+    return wishlist.some(function (w) { return String(wishlistItemId(w)) === String(productId); });
+}
+
+// Returns the wishlist as a list of product objects. Uses stored snapshots when
+// available so the wishlist never depends on the currently loaded products array.
 function getWishlistProducts() {
-    if (!Array.isArray(products)) return [];
-    return products.filter(function (p) { return wishlistHas(p.id); });
+    if (!Array.isArray(wishlist)) return [];
+    var result = [];
+    wishlist.forEach(function (item) {
+        if (item && typeof item === 'object' && item.id !== undefined) {
+            result.push(item);
+            return;
+        }
+        if (Array.isArray(products)) {
+            var p = products.find(function (prod) { return String(prod.id) === String(item); });
+            if (p) result.push(p);
+        }
+    });
+    return result;
 }
 
 function addToWishlist(productId) {
@@ -2673,7 +2698,18 @@ function addToWishlist(productId) {
         return;
     }
 
-    wishlist.push(productId);
+    // Store a snapshot of the product so the wishlist always renders correctly,
+    // even if the catalogue later changes or products are not yet loaded.
+    var product = (Array.isArray(products) ? products.find(function (p) { return String(p.id) === String(productId); }) : null) || {};
+    wishlist.push(Object.assign({}, product, {
+        id: product.id !== undefined ? product.id : productId,
+        name: product.name || 'Product',
+        price: typeof product.price === 'number' ? product.price : 0,
+        image: product.image || '',
+        icon: product.icon || '',
+        desc: product.desc || '',
+        sku: product.sku || ''
+    }));
     saveWishlist();
     updateWishlistCount();
     showNotification('Added to wishlist!');
@@ -2685,7 +2721,7 @@ function addToWishlist(productId) {
 function removeFromWishlist(productId) {
     if (productId === undefined || productId === null || productId === '') return;
     
-    const index = wishlist.findIndex(function (w) { return String(w) === String(productId); });
+    const index = wishlist.findIndex(function (w) { return String(wishlistItemId(w)) === String(productId); });
     if (index > -1) {
         wishlist.splice(index, 1);
         saveWishlist();
@@ -2703,16 +2739,27 @@ function saveWishlist() {
 
 function loadWishlist() {
     const saved = localStorage.getItem('metraWishlist');
+    wishlist = [];
     if (saved) {
         try {
-            wishlist = JSON.parse(saved);
-            if (!Array.isArray(wishlist)) {
-                wishlist = [];
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+                // Backward compatibility: convert old ID-only entries into snapshots
+                wishlist = parsed.map(function (item) {
+                    if (item && typeof item === 'object' && item.id !== undefined) {
+                        return item;
+                    }
+                    var p = (Array.isArray(products) ? products.find(function (prod) { return String(prod.id) === String(item); }) : null);
+                    return p ? Object.assign({}, p) : item;
+                }).filter(function (item) {
+                    return item !== undefined && item !== null && item !== '';
+                });
             }
         } catch (e) {
             wishlist = [];
         }
     }
+    saveWishlist();
 }
 
 function updateWishlistCount() {
@@ -2744,20 +2791,6 @@ function openWishlistModal() {
     // Remove existing modal if any
     const existingModal = document.getElementById('wishlistModal');
     if (existingModal) existingModal.remove();
-
-    // If products are not loaded yet, load them and retry (bounded retry)
-    if (!products || products.length === 0) {
-        window._wishlistRetryCount = (window._wishlistRetryCount || 0) + 1;
-        if (window._wishlistRetryCount > 3) {
-            window._wishlistRetryCount = 0;
-        } else {
-            loadProducts();
-            showNotification('Loading your wishlist...');
-            setTimeout(openWishlistModal, 300);
-            return;
-        }
-    }
-    window._wishlistRetryCount = 0;
 
     const modal = document.createElement('div');
     modal.className = 'product-modal active';
@@ -2844,7 +2877,9 @@ function clearWishlist() {
 }
 
 function addAllToCart() {
-    wishlist.forEach(id => addToCart(id));
+    wishlist.forEach(function (item) {
+        addToCart(wishlistItemId(item));
+    });
     showNotification('All items added to cart!');
 }
 
@@ -3938,7 +3973,7 @@ function handleFacebookLogin(userInfo) {
 
 // Product Modal
 function openProductModal(productId) {
-    const product = products.find(p => p.id === productId);
+    const product = products.find(p => String(p.id) === String(productId));
     if (!product) return;
 
     // Add to recently viewed
