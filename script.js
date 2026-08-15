@@ -668,16 +668,34 @@ function trackEvent(eventType, metadata = {}) {
             window.metraTracking.trackEvent(eventType, metadata);
         }
 
-        // Also send to API if database is enabled
-        if (DB_CONFIG.useDatabase) {
-            fetch('/api/track', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(eventData)
-            }).catch(err => console.log('Analytics tracking failed:', err));
-        }
+        // Also send to the shared server-side tracking API
+        sendTrackingEvent(eventType);
     } catch (e) {
         console.error('Analytics tracking error:', e);
+    }
+}
+
+// Send tracking data to the server (shared across all devices/browsers).
+// This is what powers the "Live Visitors" + analytics in the admin panel.
+function sendTrackingEvent(eventType = 'page_view') {
+    try {
+        const email = currentUser && currentUser.email ? String(currentUser.email).toLowerCase() : '';
+        const payload = {
+            sessionId: getSessionId(),
+            eventType,
+            page: window.location.pathname,
+            userAgent: (navigator.userAgent || '').slice(0, 500),
+            referrer: (document.referrer || '').slice(0, 1000),
+            userEmail: email
+        };
+        fetch('/api/tracking', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            keepalive: true
+        }).catch(() => {});
+    } catch (e) {
+        console.error('Error sending tracking event:', e);
     }
 }
 
@@ -783,7 +801,7 @@ function updateUserActivity() {
             }
 
             // Track activity
-            trackEvent('user_active', { userId: currentUser.id });
+            sendTrackingEvent('heartbeat');
         }
     } catch (e) {
         console.error('Error updating user activity:', e);
@@ -897,6 +915,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Track visitor activity for admin dashboard
     trackVisitorActivity();
+    sendTrackingEvent('page_view');
+    // Keep the visitor's server session alive while the tab is open
+    setInterval(() => sendTrackingEvent('heartbeat'), 60000);
 
     // Listen for storage events (real-time updates from other tabs)
     window.addEventListener('storage', handleStorageEvent);
@@ -1473,6 +1494,7 @@ function addToCart(productId) {
 
     // Track event
     trackEvent('add_to_cart', { productId, variant: variantLabel, productName: displayName, price: cartPrice });
+    sendTrackingEvent('add_to_cart');
 }
 
 function removeFromCart(cartId) {
@@ -2297,6 +2319,7 @@ function saveOrder(order, newsletterSignup = false) {
         items: order.items.length,
         isGuest: order.isGuest
     });
+    sendTrackingEvent('order_placed');
 
     // Track purchase with Google Analytics and Microsoft Clarity
     if (window.metraTracking && window.metraTracking.trackPurchase) {
@@ -3340,6 +3363,7 @@ function handleLogin(event) {
         updateProfileIcon();
         showNotification('Welcome back, ' + user.name + '!');
         trackEvent('user_login', { userId: user.id });
+        sendTrackingEvent('login');
     } else {
         showNotification('Invalid credentials. Please check your email and password.');
     }
@@ -3423,6 +3447,7 @@ function handleRegister(event) {
 
         // Track registration
         trackEvent('user_registered', { userId: newUser.id, email: newUser.email });
+        sendTrackingEvent('signup');
 
         closeAuthModal();
         updateProfileIcon();
@@ -3459,6 +3484,7 @@ function checkUserSession() {
 }
 
 function logout() {
+    sendTrackingEvent('logout');
     // Clear session
     destroySession();
     currentUser = null;

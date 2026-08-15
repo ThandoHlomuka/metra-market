@@ -281,26 +281,50 @@ function startRealTimeUpdates() {
     updateLiveVisitors();
 }
 
-// Update Live Visitors Count
-function updateLiveVisitors() {
-    const visitors = JSON.parse(localStorage.getItem('metraActiveVisitors') || '{}');
-    const count = Object.keys(visitors).length;
-    
-    // Update dashboard if element exists
-    const liveCountEl = document.getElementById('liveVisitorsCount');
-    if (liveCountEl) {
-        liveCountEl.textContent = count;
+// Update Live Visitors Count (server-backed — works across all devices/browsers)
+async function updateLiveVisitors() {
+    // Try the shared server tracking data first
+    try {
+        const token = getAuthToken();
+        const resp = await fetch(getApiBaseUrl() + '/api/tracking', {
+            headers: token ? { 'Authorization': 'Basic ' + token } : {},
+            signal: AbortSignal.timeout(8000)
+        });
+        if (resp.ok) {
+            const data = await resp.json();
+            renderLiveVisitorData(data.active || 0, (data.visitors || []).map(v => v.page || '/'));
+            return;
+        }
+    } catch (e) {
+        // Fall through to local fallback below
     }
-    
-    // Update analytics page if active
+
+    // Fallback: localStorage (same-browser only)
+    try {
+        const visitors = JSON.parse(localStorage.getItem('metraActiveVisitors') || '{}');
+        renderLiveVisitorData(Object.keys(visitors).length, Object.values(visitors).map(v => v.page || '/'));
+    } catch (e) {
+        renderLiveVisitorData(0, []);
+    }
+}
+
+function renderLiveVisitorData(count, pages) {
+    const liveCountEl = document.getElementById('liveVisitorsCount');
+    if (liveCountEl) liveCountEl.textContent = count;
+
+    const headerEl = document.getElementById('liveVisitorsCountHeader');
+    if (headerEl) headerEl.textContent = count;
+
     if (document.getElementById('analyticsSection')?.classList.contains('active')) {
         const visitorListEl = document.getElementById('liveVisitorList');
         if (visitorListEl) {
-            visitorListEl.innerHTML = Object.values(visitors).map(v => `
-                <div style="padding: 0.5rem; background: rgba(255,248,231,0.05); border-radius: 5px; margin-bottom: 0.5rem;">
-                    <span style="color: var(--gray); font-size: 0.85rem;">Viewing: ${v.page}</span>
-                </div>
-            `).join('');
+            visitorListEl.innerHTML = pages.length > 0
+                ? pages.map(page => `
+                    <div style="padding: 0.5rem; background: rgba(255,248,231,0.05); border-radius: 5px; margin-bottom: 0.5rem;">
+                        <span style="color: var(--gray); font-size: 0.85rem;">Viewing: ${page}</span>
+                    </div>
+                `).join('')
+                : '<div style="padding: 0.5rem; color: var(--gray); font-size: 0.85rem;">No visitors right now</div>';
         }
     }
 }
@@ -2298,6 +2322,9 @@ function loadSessionsData() {
     // Load user sessions (simulate - in real app, track login times)
     loadUserSessions(storedUsers);
 
+    // Merge in logged-in visitors tracked live on the server (any device)
+    loadServerActiveSessions();
+
     // Load carts
     loadCartsData();
 
@@ -2338,6 +2365,39 @@ function loadUserSessions(users) {
             </td>
         </tr>
     `).join('');
+}
+
+// Load active logged-in sessions from the server (visitors on any device)
+async function loadServerActiveSessions() {
+    const tbody = document.getElementById('userSessionsTable');
+    if (!tbody) return;
+    try {
+        const token = getAuthToken();
+        const resp = await fetch(getApiBaseUrl() + '/api/tracking', {
+            headers: token ? { 'Authorization': 'Basic ' + token } : {},
+            signal: AbortSignal.timeout(8000)
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const active = (data.visitors || []).filter(v => v.userEmail);
+        if (active.length === 0) return;
+
+        const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const rows = active.map(v => `
+            <tr>
+                <td>${escape((v.userEmail || '').split('@')[0])}</td>
+                <td>${escape(v.userEmail || '')}</td>
+                <td>${new Date(v.lastActive).toLocaleString('en-ZA')}</td>
+                <td>Web</td>
+                <td style="color: #228B22; font-size: 0.85rem;">Live</td>
+            </tr>
+        `).join('');
+
+        const hasEmptyState = tbody.querySelector('.empty-state') !== null;
+        tbody.innerHTML = rows + (hasEmptyState ? '' : tbody.innerHTML);
+    } catch (e) {
+        // Server unavailable — keep the localStorage view only
+    }
 }
 
 // Logout Single User
@@ -2493,67 +2553,112 @@ function loadAnalytics() {
     updateAnalytics();
 }
 
-// Update Analytics
-function updateAnalytics() {
+// Update Analytics (server-backed — real tracked visitor data, no simulations)
+async function updateAnalytics() {
     const days = parseInt(document.getElementById('analyticsPeriod')?.value || '30');
     const now = new Date();
     const startDate = new Date(now.getTime() - (days * 24 * 60 * 60 * 1000));
 
-    // Get data from localStorage
+    // Order / product data (orders placed via this browser)
     const orders = JSON.parse(localStorage.getItem('metraOrders') || '[]');
     const users = JSON.parse(localStorage.getItem('metraUsers') || '[]');
     const products = JSON.parse(localStorage.getItem('metraProducts') || '[]');
 
-    // Filter orders by date range
     const filteredOrders = orders.filter(o => new Date(o.date) >= startDate);
-
-    // Calculate metrics
-    const totalVisitors = users.length + Math.floor(Math.random() * 100); // Simulated page visitors
-    const activeUsers = users.filter(u => {
-        const lastActive = new Date(u.lastActive || u.createdAt);
-        return lastActive >= startDate;
-    }).length;
     const totalOrders = filteredOrders.length;
-    const totalRevenue = filteredOrders.reduce((sum, o) => sum + o.total, 0);
-    const conversionRate = totalVisitors > 0 ? ((totalOrders / totalVisitors) * 100).toFixed(2) : 0;
+    const totalRevenue = filteredOrders.reduce((sum, o) => sum + (o.total || 0), 0);
     const avgOrderValue = totalOrders > 0 ? (totalRevenue / totalOrders) : 0;
 
+    // Fallback metrics (used only if the tracking API is unreachable)
+    let metrics = {
+        totalVisitors: totalOrders,
+        activeUsers: users.filter(u => new Date(u.lastActive || u.createdAt) >= startDate).length,
+        conversionRate: totalOrders > 0 ? '100.00' : '0.00',
+        avgSessionDuration: '0m',
+        pagesPerSession: '1.0',
+        bounceRate: '0.0',
+        returningVisitors: 0,
+        dailyVisitors: []
+    };
+
+    // Pull real visitor statistics from the server
+    try {
+        const token = getAuthToken();
+        const resp = await fetch(getApiBaseUrl() + '/api/tracking?days=' + days, {
+            headers: token ? { 'Authorization': 'Basic ' + token } : {},
+            signal: AbortSignal.timeout(8000)
+        });
+        if (resp.ok) {
+            const data = await resp.json();
+            const stats = data.stats || {};
+            const uniqueVisitors = stats.uniqueVisitors || 0;
+            metrics = {
+                totalVisitors: uniqueVisitors + totalOrders,
+                activeUsers: stats.activeUsers || 0,
+                conversionRate: (uniqueVisitors + totalOrders) > 0
+                    ? ((totalOrders / (uniqueVisitors + totalOrders)) * 100).toFixed(2)
+                    : '0.00',
+                avgSessionDuration: formatDuration(stats.avgSessionDurationSec || 0),
+                pagesPerSession: (stats.avgPagesPerSession || 1).toFixed(1),
+                bounceRate: (stats.bounceRate || 0).toFixed(1),
+                returningVisitors: stats.returningVisitors || 0,
+                dailyVisitors: data.dailyViews || []
+            };
+            window._metraEventCounts = data.eventCounts || {};
+        }
+    } catch (e) {
+        // Keep fallback metrics
+    }
+
     // Update metrics display
-    document.getElementById('totalVisitors').textContent = totalVisitors.toLocaleString();
-    document.getElementById('activeUsers').textContent = activeUsers.toLocaleString();
-    document.getElementById('conversionRate').textContent = conversionRate + '%';
+    document.getElementById('totalVisitors').textContent = metrics.totalVisitors.toLocaleString();
+    document.getElementById('activeUsers').textContent = metrics.activeUsers.toLocaleString();
+    document.getElementById('conversionRate').textContent = metrics.conversionRate + '%';
     document.getElementById('avgOrderValue').textContent = 'R' + avgOrderValue.toFixed(2);
 
-    // Update change indicators (simulated)
-    const changes = ['↑ 12%', '↑ 8%', '↑ 5%', '↑ 15%'];
-    document.getElementById('visitorsChange').textContent = changes[0];
-    document.getElementById('usersChange').textContent = changes[1];
-    document.getElementById('conversionChange').textContent = changes[2];
-    document.getElementById('aovChange').textContent = changes[3];
+    // Change indicators
+    document.getElementById('visitorsChange').textContent = 'LIVE';
+    document.getElementById('usersChange').textContent = 'LIVE';
+    document.getElementById('conversionChange').textContent = 'LIVE';
+    document.getElementById('aovChange').textContent = 'LIVE';
 
-    // Engagement stats
-    document.getElementById('avgSessionDuration').textContent = Math.floor(2 + Math.random() * 8) + 'm';
-    document.getElementById('pagesPerSession').textContent = (2 + Math.random() * 5).toFixed(1);
-    document.getElementById('bounceRate').textContent = (20 + Math.random() * 30).toFixed(1) + '%';
-    document.getElementById('returningVisitors').textContent = (30 + Math.random() * 40).toFixed(1) + '%';
+    // Engagement stats (real from server tracking)
+    document.getElementById('avgSessionDuration').textContent = metrics.avgSessionDuration;
+    document.getElementById('pagesPerSession').textContent = metrics.pagesPerSession;
+    document.getElementById('bounceRate').textContent = metrics.bounceRate + '%';
+    document.getElementById('returningVisitors').textContent = metrics.returningVisitors.toLocaleString();
 
     // Generate chart data
-    generateVisitorChart(days, filteredOrders, users);
+    generateVisitorChart(days, filteredOrders, metrics.dailyVisitors);
     generateRevenueChart(days, filteredOrders);
     generateCategoryChart(products, filteredOrders);
-    generateEngagementChart();
+    generateEngagementChart(window._metraEventCounts || {});
     generateTopProductsTable(products, filteredOrders);
 }
 
-// Generate Visitor Trends Chart
-function generateVisitorChart(days, orders, users) {
+// Format seconds into a compact duration string
+function formatDuration(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    if (sec <= 0) return '0m';
+    if (sec < 60) return sec + 's';
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return s > 0 ? m + 'm ' + s + 's' : m + 'm';
+}
+
+// Generate Visitor Trends Chart (real tracked page views)
+function generateVisitorChart(days, orders, dailyVisitors) {
     const ctx = document.getElementById('visitorChart');
     if (!ctx) return;
 
-    // Generate labels for each day
     const labels = [];
     const visitorsData = [];
     const ordersData = [];
+
+    const viewsByDate = {};
+    (dailyVisitors || []).forEach(d => {
+        if (d && d.date) viewsByDate[d.date] = d.views;
+    });
 
     for (let i = days - 1; i >= 0; i--) {
         const date = new Date();
@@ -2561,10 +2666,8 @@ function generateVisitorChart(days, orders, users) {
         const dateStr = date.toLocaleDateString('en-ZA', { month: 'short', day: 'numeric' });
         labels.push(dateStr);
 
-        // Simulated visitor data with realistic patterns
-        const baseVisitors = 50 + Math.random() * 100;
-        const weekendMultiplier = (date.getDay() === 0 || date.getDay() === 6) ? 1.5 : 1;
-        visitorsData.push(Math.floor(baseVisitors * weekendMultiplier));
+        const dateKey = date.toISOString().slice(0, 10);
+        visitorsData.push(viewsByDate[dateKey] || 0);
 
         // Count orders for this day
         const dayOrders = orders.filter(o => {
@@ -2740,18 +2843,28 @@ function generateCategoryChart(products, orders) {
 }
 
 // Generate Engagement Chart
-function generateEngagementChart() {
+function generateEngagementChart(eventCounts) {
     const ctx = document.getElementById('engagementChart');
     if (!ctx) return;
 
     if (engagementChartInstance) engagementChartInstance.destroy();
 
+    const counts = eventCounts || {};
+    const data = [
+        counts.page_view || 0,
+        counts.add_to_cart || 0,
+        counts.order_placed || 0,
+        counts.signup || 0,
+        counts.login || 0
+    ];
+    const allZero = data.every(v => v === 0);
+
     engagementChartInstance = new Chart(ctx, {
         type: 'polarArea',
         data: {
-            labels: ['Page Views', 'Add to Cart', 'Wishlist', 'Checkout', 'Purchases'],
+            labels: ['Page Views', 'Add to Cart', 'Orders', 'Signups', 'Logins'],
             datasets: [{
-                data: [100, 45, 30, 25, 15],
+                data: data.map(v => allZero ? 1 : v),
                 backgroundColor: [
                     'rgba(139, 0, 0, 0.8)',
                     'rgba(220, 20, 60, 0.8)',
@@ -2790,7 +2903,7 @@ function generateTopProductsTable(products, orders) {
     products.forEach(product => {
         productStats[product.id] = {
             product: product,
-            views: Math.floor(Math.random() * 500) + 50, // Simulated views
+            views: 0, // per-product view tracking lives server-side (not yet per product)
             sales: 0,
             revenue: 0
         };
