@@ -30,6 +30,9 @@ GitHub: `ThandoHlomuka/metra-market`, branch **master**, head = this session's l
    (home/shop/admin), read back: header wordmark, hero "Welcome to Mzansi
    Marketplace", About, footer, shop breadcrumb, admin login + page titles all
    show the new brand; zero old-brand text anywhere visible.
+   **Live remote verification (2026-12-21):** `https://metra-market.vercel.app/`
+   → 200, contains "Mzansi Marketplace", zero "Metra Market", correct title.
+   This public alias is the URL to use for future content checks.
 
 ### Intentionally UNCHANGED (user decision: "everything except live infra")
 - All `metramarket.co.za` refs (user: "focus on the design, I will attach a domain later")
@@ -43,14 +46,19 @@ GitHub: `ThandoHlomuka/metra-market`, branch **master**, head = this session's l
 - `vercel.json` deprecated `name` property (warning only)
 
 ### Findings NOT acted on (infra/out of scope — flag to user)
-1. **Vercel Deployment Protection is ON** for this project: the production
-   deployment URL 302s to `vercel.com/login` even for real browsers. Production
-   alias (custom domain) is separate — confirm access once a domain is attached.
+1. ~~Vercel Deployment Protection~~ **CORRECTED 2026-12-21:** protection only
+   gates deployment-specific URLs (`metra-market-<hash>-…vercel.app` →
+   login). Production **aliases are public**: `https://metra-market.vercel.app`
+   serves the site normally (verified 200 + new brand). No action needed.
 2. **`metramarket.co.za` = Cloudflare 520** (DNS proxies to a dead origin —
-   pre-existing; consistent with user deferring the domain).
-3. **No auto-deploy**: pushing to GitHub does NOT trigger Vercel here (project
-   not connected). After any push, run manually: `vercel --prod --yes`.
-   Final gate order: `node scripts/check-vercel-config.mjs` → `vercel --prod --yes`.
+   pre-existing; consistent with user deferring the domain). www alias also
+   configured on Vercel.
+3. ~~No auto-deploy~~ **CORRECTED 2026-12-21: auto-deploy IS wired.**
+   Evidence: push of `d231a67` created production deployment
+   `zd2w3eajf` 5 min later with no manual command. (The 128-day gap was
+   simply no pushes.) After a push, production updates by itself; run
+   `vercel --prod --yes` only for a manual/re-deploy. Gate order:
+   `node scripts/check-vercel-config.mjs` → push.
 4. Pre-existing site bugs seen during verification (not touched): "Someone just
    purchased **undefined**!" toast; empty product grid under local `vercel dev`
    (API/env — deployed site previously had products); CDN SRI digest failures
@@ -65,9 +73,10 @@ GitHub: `ThandoHlomuka/metra-market`, branch **master**, head = this session's l
 - Process hygiene: kill orphans at task end (verified clean: no edge, port 3000 free).
 
 ## Next concrete action
-1. Nothing required — rebrand is live and verified.
-2. When the user attaches a domain: fix the Cloudflare origin (520), then verify
-   the production alias serves the site without Vercel login (adjust Deployment
-   Protection only with explicit user approval).
-3. Optional, user's call: connect GitHub↔Vercel for auto-deploy; rename coupon
-   `METRA20` → `MZANSI20`; fix the pre-existing bugs listed above.
+1. Nothing required — rebrand is live and verified at
+   **https://metra-market.vercel.app/** (public production alias).
+2. When the user attaches a domain: fix the Cloudflare origin (520), point DNS
+   at Vercel, then confirm `https://metramarket.co.za/` serves the site
+   (aliases are already configured and public — no Vercel setting changes needed).
+3. Optional, user's call: rename coupon `METRA20` → `MZANSI20`; fix the
+   pre-existing bugs listed above (undefined-purchase toast, CDN SRI, CSP).
