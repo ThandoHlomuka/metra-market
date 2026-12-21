@@ -1,8 +1,8 @@
-# Metra Market 🛍️
+# Mzansi Marketplace 🛍️
 
 A comprehensive online store with a customized admin dashboard, developed by Metra Team in partnership with Thando Hlomuka.
 
-![Metra Market](https://img.shields.io/badge/Metra-Market-8B0000?style=for-the-badge)
+![Mzansi Marketplace](https://img.shields.io/badge/Mzansi-Marketplace-8B0000?style=for-the-badge)
 ![Version](https://img.shields.io/badge/version-1.5.0-crimson?style=for-the-badge)
 ![Last Updated](https://img.shields.io/badge/last%20updated-March%202026-brown?style=for-the-badge)
 
@@ -348,9 +348,9 @@ Proprietary - Developed by Metra Team in partnership with Thando Hlomuka. All ri
 
 **Project Type:** Comprehensive Online Store with Customized Admin Dashboard
 
-**Contact:** Metra Market Team
+**Contact:** Mzansi Marketplace Team
 
-Made with ❤️ by Metra Market Team
+Made with ❤️ by Mzansi Marketplace Team
 
 ---
 

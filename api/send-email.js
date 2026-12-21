@@ -116,7 +116,7 @@ export default async function handler(req, res) {
 
         // Prepare form data for Mailgun
         const formData = new URLSearchParams();
-        formData.append('from', from || `Metra Market <noreply@${MAILGUN_DOMAIN}>`);
+        formData.append('from', from || `Mzansi Marketplace <noreply@${MAILGUN_DOMAIN}>`);
         formData.append('to', to);
         formData.append('subject', subject);
         formData.append('html', sanitizedHtml);

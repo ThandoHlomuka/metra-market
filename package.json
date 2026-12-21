@@ -1,8 +1,8 @@
 {
-  "name": "metra-market",
+  "name": "mzansi-marketplace",
   "version": "2.0.0",
   "private": true,
-  "description": "Metra Market - Online Store",
+  "description": "Mzansi Marketplace - Online Store",
   "dependencies": {
     "@neondatabase/serverless": "^0.9.0"
   }

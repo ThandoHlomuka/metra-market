@@ -1,4 +1,4 @@
-# Metra Market - robots.txt
+# Mzansi Marketplace - robots.txt
 User-agent: *
 Allow: /
 

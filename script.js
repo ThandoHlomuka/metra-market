@@ -381,7 +381,7 @@ const EMAIL_TEMPLATES = {
         html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
                 <div style="background: linear-gradient(135deg, #8B0000, #DC143C); padding: 20px; text-align: center;">
-                    <h1 style="color: white; margin: 0;">Metra Market</h1>
+                    <h1 style="color: white; margin: 0;">Mzansi Marketplace</h1>
                 </div>
                 <div style="padding: 30px; background: #f9f9f9;">
                     <h2 style="color: #8B0000;">Thank you for your order!</h2>
@@ -397,11 +397,11 @@ const EMAIL_TEMPLATES = {
                     <ul>{{itemsList}}</ul>
                     <p>We will notify you when your order ships.</p>
                     <p style="text-align: center; margin-top: 30px;">
-                        <strong>Thank you for shopping with Metra Market!</strong>
+                        <strong>Thank you for shopping with Mzansi Marketplace!</strong>
                     </p>
                 </div>
                 <div style="background: #8B0000; color: white; text-align: center; padding: 15px; font-size: 12px;">
-                    <p>&copy; 2026 Metra Market. All rights reserved.</p>
+                    <p>&copy; 2026 Mzansi Marketplace. All rights reserved.</p>
                 </div>
             </div>
         `
@@ -409,7 +409,7 @@ const EMAIL_TEMPLATES = {
     invoice: {
         id: 'invoice',
         name: 'Invoice',
-        subject: 'Invoice {{invoiceNumber}} - Metra Market',
+        subject: 'Invoice {{invoiceNumber}} - Mzansi Marketplace',
         html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
                 <div style="background: linear-gradient(135deg, #8B0000, #DC143C); padding: 20px; text-align: center;">
@@ -485,7 +485,7 @@ const EMAIL_TEMPLATES = {
     password_reset: {
         id: 'password_reset',
         name: 'Password Reset',
-        subject: 'Password Reset Request - Metra Market',
+        subject: 'Password Reset Request - Mzansi Marketplace',
         html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
                 <div style="background: linear-gradient(135deg, #8B0000, #DC143C); padding: 20px; text-align: center;">
@@ -860,7 +860,7 @@ function openProductFromUrl() {
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('DOM Content Loaded - Initializing Metra Market...');
+    console.log('DOM Content Loaded - Initializing Mzansi Marketplace...');
     loadProducts();
     console.log('Products array length:', products.length);
 
@@ -922,7 +922,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Listen for storage events (real-time updates from other tabs)
     window.addEventListener('storage', handleStorageEvent);
 
-    console.log('Metra Market initialization complete');
+    console.log('Mzansi Marketplace initialization complete');
 
     // Safety net: ensure products render if grid is still empty
     setTimeout(function() {
@@ -2369,7 +2369,7 @@ function createBobgoShipment(order) {
         invoiceNumber: order.invoiceNumber || 'INV-' + Date.now(),
         
         // Sender/Shop details (origin)
-        senderName: 'Metra Market',
+        senderName: 'Mzansi Marketplace',
         senderPhone: '+27111234567',
         senderEmail: 'support@metramarket.co.za',
         senderAddress: '1335 Ingwayuma Street',
@@ -2405,7 +2405,7 @@ function createBobgoShipment(order) {
         
         // Additional
         insuranceAmount: totalValue,
-        instructions: `Order ${order.id} - Metra Market | Status: ${order.status || 'pending_payment'}`,
+        instructions: `Order ${order.id} - Mzansi Marketplace | Status: ${order.status || 'pending_payment'}`,
         reference: order.id,
         metadata: {
             payment_status: order.status || 'pending_payment',
@@ -2500,7 +2500,7 @@ function showOrderSuccess(order) {
             </div>
 
             <h2>Order Placed Successfully!</h2>
-            <p class="order-success-message">Thank you for shopping with Metra Market, <strong>${order.customerName}</strong>!</p>
+            <p class="order-success-message">Thank you for shopping with Mzansi Marketplace, <strong>${order.customerName}</strong>!</p>
             
             <div class="order-details-summary">
                 <div class="order-detail-row">
@@ -2592,7 +2592,7 @@ function processPayFastPayment(order) {
         merchant_key: PAYFAST_CONFIG.merchantKey,
         amount: order.total.toFixed(2),
         item_name: 'Order ' + order.id,
-        item_description: 'Purchase from Metra Market',
+        item_description: 'Purchase from Mzansi Marketplace',
         return_url: window.location.origin + '/success.html?order_id=' + encodeURIComponent(order.id),
         cancel_url: window.location.origin + '/cancel.html?order_id=' + encodeURIComponent(order.id),
         notify_url: window.location.origin + '/ipn.php',
@@ -2699,7 +2699,7 @@ function sendInvoiceViaWhatsApp(invoice) {
         `*Subtotal:* R${invoice.subtotal.toFixed(2)}%0A` +
         `*Shipping:* R${invoice.shipping.toFixed(2)}%0A` +
         `*TOTAL:* R${invoice.total.toFixed(2)}%0A%0A` +
-        `Thank you for shopping with Metra Market!`;
+        `Thank you for shopping with Mzansi Marketplace!`;
     
     const whatsappUrl = `https://wa.me/?text=${message}`;
     window.open(whatsappUrl, '_blank');
@@ -3866,7 +3866,7 @@ function showWhatsAppOTPModal() {
                     </div>
                     
                     <p style="color: var(--gray); font-size: 0.85rem; margin-top: 1.5rem;">
-                        By continuing, you agree to receive messages from Metra Market
+                        By continuing, you agree to receive messages from Mzansi Marketplace
                     </p>
                 </div>
             </div>

@@ -124,7 +124,7 @@ export default async function handler(req, res) {
             }
 
             const formData = new URLSearchParams();
-            formData.append('from', from || `Metra Market <noreply@${MAILGUN_DOMAIN}>`);
+            formData.append('from', from || `Mzansi Marketplace <noreply@${MAILGUN_DOMAIN}>`);
             formData.append('to', email.to);
             formData.append('subject', email.subject || subject);
             formData.append('html', email.html || html);

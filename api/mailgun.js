@@ -86,7 +86,7 @@ export default async function handler(req, res) {
 
         // Use URLSearchParams instead of FormData (works in Node.js/Vercel)
         const formData = new URLSearchParams();
-        formData.append('from', `Metra Market <noreply@${domain}>`);
+        formData.append('from', `Mzansi Marketplace <noreply@${domain}>`);
         formData.append('to', to);
         formData.append('subject', subject);
         formData.append('html', html);

@@ -93,7 +93,7 @@ export default async function handler(req, res) {
             service_type: finalServiceCode,
             service_level_code: finalServiceCode,
             collection_address: {
-                name: senderName || 'Metra Market',
+                name: senderName || 'Mzansi Marketplace',
                 phone: senderPhone || '+27111234567',
                 email: senderEmail || 'support@metramarket.co.za',
                 address: senderAddress || '1335 Ingwayuma Street',
@@ -115,7 +115,7 @@ export default async function handler(req, res) {
                 country: 'ZA'
             },
             sender: {
-                name: senderName || 'Metra Market',
+                name: senderName || 'Mzansi Marketplace',
                 phone: senderPhone || '+27111234567',
                 email: senderEmail || 'support@metramarket.co.za',
                 address: senderAddress || '1335 Ingwayuma Street',

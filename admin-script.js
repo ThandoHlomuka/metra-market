@@ -2227,8 +2227,8 @@ function emailInvoice(orderId) {
     const order = orders.find(o => o.id === orderId);
     if (!order) return;
 
-    const subject = `Invoice ${order.invoiceNumber} - Metra Market`;
-    const body = `Dear ${order.customerName},%0D%0A%0D%0AThank you for your order!%0D%0A%0D%0AInvoice: ${order.invoiceNumber}%0D%0AOrder Total: R${order.total.toFixed(2)}%0D%0A%0D%0AView your invoice at: Metra Market%0D%0A%0D%0AThank you for your business!%0D%0AMetra Market Team`;
+    const subject = `Invoice ${order.invoiceNumber} - Mzansi Marketplace`;
+    const body = `Dear ${order.customerName},%0D%0A%0D%0AThank you for your order!%0D%0A%0D%0AInvoice: ${order.invoiceNumber}%0D%0AOrder Total: R${order.total.toFixed(2)}%0D%0A%0D%0AView your invoice at: Mzansi Marketplace%0D%0A%0D%0AThank you for your business!%0D%0AMzansi Marketplace Team`;
 
     window.open(`mailto:${order.customerEmail}?subject=${subject}&body=${body}`);
     showNotification('Opening email client...');
@@ -2241,7 +2241,7 @@ function exportAllInvoices() {
         return;
     }
 
-    let content = 'METRA MARKET - ALL INVOICES\n========================\n\n';
+    let content = 'MZANSI MARKETPLACE - ALL INVOICES\n========================\n\n';
     invoices.forEach((inv, i) => {
         content += `INVOICE ${i + 1}\n`;
         content += `Invoice: ${inv.invoiceNumber}\n`;
@@ -2499,7 +2499,7 @@ function exportAllData() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `metra-market-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `mzansi-marketplace-backup-${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showNotification('All data exported! 📦');
@@ -3097,11 +3097,11 @@ async function sendTestEmailViaMailgun(config, to, type, customMessage) {
     resultDiv.innerHTML = '<p style="color: #FFA500;"><i class="fas fa-spinner fa-spin"></i> Sending via Mailgun...</p>';
 
     const subjects = {
-        test: '🧪 Test Email from Metra Market Admin',
-        order_confirmation: 'Test Order Confirmation - Metra Market',
-        invoice: 'Test Invoice - Metra Market',
-        password_reset: 'Test Password Reset - Metra Market',
-        custom: 'Custom Test Email - Metra Market'
+        test: '🧪 Test Email from Mzansi Marketplace Admin',
+        order_confirmation: 'Test Order Confirmation - Mzansi Marketplace',
+        invoice: 'Test Invoice - Mzansi Marketplace',
+        password_reset: 'Test Password Reset - Mzansi Marketplace',
+        custom: 'Custom Test Email - Mzansi Marketplace'
     };
 
     const htmlTemplates = {
@@ -3111,17 +3111,17 @@ async function sendTestEmailViaMailgun(config, to, type, customMessage) {
                     <h1 style="color: white; margin: 0;">🧪 Test Email</h1>
                 </div>
                 <div style="padding: 30px; background: #f9f9f9;">
-                    <p>This is a test email from the Metra Market Admin Dashboard.</p>
+                    <p>This is a test email from the Mzansi Marketplace Admin Dashboard.</p>
                     <p><strong>Email Service:</strong> Mailgun</p>
                     <p><strong>Domain:</strong> ${config.domain}</p>
                     <p><strong>Timestamp:</strong> ${new Date().toLocaleString('en-ZA')}</p>
                     ${customMessage ? `<div style="background: white; padding: 15px; border-radius: 5px; margin: 20px 0;"><p>${customMessage}</p></div>` : ''}
                     <p style="text-align: center; margin-top: 30px;">
-                        <strong>Metra Market Admin Dashboard</strong>
+                        <strong>Mzansi Marketplace Admin Dashboard</strong>
                     </p>
                 </div>
                 <div style="background: #8B0000; color: white; text-align: center; padding: 15px; font-size: 12px;">
-                    <p>&copy; 2026 Metra Market. All rights reserved.</p>
+                    <p>&copy; 2026 Mzansi Marketplace. All rights reserved.</p>
                 </div>
             </div>
         `,
@@ -3166,11 +3166,11 @@ function sendTestEmailViaSmtp(config, to, type, customMessage) {
     // For now, simulate success and queue the email
     setTimeout(() => {
         const subjects = {
-            test: '🧪 Test Email from Metra Market Admin',
-            order_confirmation: 'Test Order Confirmation - Metra Market',
-            invoice: 'Test Invoice - Metra Market',
-            password_reset: 'Test Password Reset - Metra Market',
-            custom: 'Custom Test Email - Metra Market'
+            test: '🧪 Test Email from Mzansi Marketplace Admin',
+            order_confirmation: 'Test Order Confirmation - Mzansi Marketplace',
+            invoice: 'Test Invoice - Mzansi Marketplace',
+            password_reset: 'Test Password Reset - Mzansi Marketplace',
+            custom: 'Custom Test Email - Mzansi Marketplace'
         };
 
         showTestEmailResult('success', `Email queued for sending via SMTP! (Backend required for actual delivery)`);
@@ -3264,7 +3264,7 @@ async function sendBulkNotification(event) {
                     <p style="white-space: pre-wrap; margin: 0;">${message}</p>
                 </div>
                 <p style="text-align: center; margin-top: 30px; color: #666;">
-                    <strong>Metra Market Team</strong><br>
+                    <strong>Mzansi Marketplace Team</strong><br>
                     <small>Sent on ${new Date().toLocaleString('en-ZA')}</small>
                 </p>
             </div>
@@ -3285,7 +3285,7 @@ async function sendBulkNotification(event) {
                 body: JSON.stringify({
                     emails: batch,
                     subject,
-                    from: `Metra Market <${mailgunConfig.fromEmail || 'noreply@metramarket.co.za'}>`
+                    from: `Mzansi Marketplace <${mailgunConfig.fromEmail || 'noreply@metramarket.co.za'}>`
                 })
             });
 
@@ -3387,21 +3387,21 @@ const PREDESIGNED_TEMPLATES = {
     },
     invoice: {
         name: 'Invoice',
-        subject: 'Invoice {{invoiceNumber}} - Metra Market',
+        subject: 'Invoice {{invoiceNumber}} - Mzansi Marketplace',
         modern: getModernInvoiceTemplate(),
         minimal: getMinimalInvoiceTemplate(),
         classic: getClassicInvoiceTemplate()
     },
     password_reset: {
         name: 'Password Reset',
-        subject: 'Password Reset Request - Metra Market',
+        subject: 'Password Reset Request - Mzansi Marketplace',
         modern: getModernPasswordResetTemplate(),
         minimal: getMinimalPasswordResetTemplate(),
         classic: getClassicPasswordResetTemplate()
     },
     welcome_email: {
         name: 'Welcome Email',
-        subject: 'Welcome to Metra Market, {{customerName}}!',
+        subject: 'Welcome to Mzansi Marketplace, {{customerName}}!',
         modern: getModernWelcomeTemplate(),
         minimal: getMinimalWelcomeTemplate(),
         classic: getClassicWelcomeTemplate()
@@ -3601,7 +3601,7 @@ function getModernOrderConfirmationTemplate() {
     <div class="container">
         <div class="header">
             <h1>🛒 Order Confirmed!</h1>
-            <p>Thank you for shopping with Metra Market</p>
+            <p>Thank you for shopping with Mzansi Marketplace</p>
         </div>
         <div class="content">
             <p>Dear {{customerName}},</p>
@@ -3622,7 +3622,7 @@ function getModernOrderConfirmationTemplate() {
             <p style="text-align: center;"><a href="#" class="btn">Track Your Order</a></p>
         </div>
         <div class="footer">
-            <p>&copy; 2026 Metra Market. All rights reserved.</p>
+            <p>&copy; 2026 Mzansi Marketplace. All rights reserved.</p>
         </div>
     </div>
 </body>
@@ -3698,7 +3698,7 @@ function getClassicOrderConfirmationTemplate() {
         </div>
         <div class="footer">
             <p>Thank you for your business!</p>
-            <p>Metra Market</p>
+            <p>Mzansi Marketplace</p>
         </div>
     </div>
 </body>
@@ -4071,7 +4071,7 @@ function getTestOrderConfirmationHtml() {
                 <div class="header">
                     <span class="test-badge">🧪 TEST EMAIL</span>
                     <h1>Order Confirmation</h1>
-                    <p>Thank you for shopping with Metra Market!</p>
+                    <p>Thank you for shopping with Mzansi Marketplace!</p>
                 </div>
                 <div class="content">
                     <p>Dear Valued Customer,</p>
@@ -4109,10 +4109,10 @@ function getTestOrderConfirmationHtml() {
                             </tr>
                         </tfoot>
                     </table>
-                    <p>We'll notify you when your order ships. Thank you for shopping with Metra Market!</p>
+                    <p>We'll notify you when your order ships. Thank you for shopping with Mzansi Marketplace!</p>
                 </div>
                 <div class="footer">
-                    <p>&copy; 2026 Metra Market. All rights reserved.</p>
+                    <p>&copy; 2026 Mzansi Marketplace. All rights reserved.</p>
                     <p>Questions? Contact us at support@metramarket.co.za</p>
                 </div>
             </div>
@@ -4183,7 +4183,7 @@ function getTestInvoiceHtml() {
                     <p style="text-align: center; margin-top: 30px; color: #8B0000;"><strong>Thank you for your business!</strong></p>
                 </div>
                 <div class="footer">
-                    <p>&copy; 2026 Metra Market. All rights reserved.</p>
+                    <p>&copy; 2026 Mzansi Marketplace. All rights reserved.</p>
                 </div>
             </div>
         </body>
@@ -4215,18 +4215,18 @@ function getTestPasswordResetHtml() {
                 </div>
                 <div class="content">
                     <p>Hello,</p>
-                    <p>You requested a password reset for your Metra Market account.</p>
+                    <p>You requested a password reset for your Mzansi Marketplace account.</p>
                     <p style="text-align: center; margin: 30px 0;">
                         <a href="#" class="btn">Reset Password</a>
                     </p>
                     <p>This link expires in 1 hour.</p>
                     <p style="color: #666; font-size: 14px;">If you didn't request this, please ignore this email.</p>
                     <p style="text-align: center; margin-top: 30px;">
-                        <strong>Metra Market Admin Dashboard - Test Email</strong>
+                        <strong>Mzansi Marketplace Admin Dashboard - Test Email</strong>
                     </p>
                 </div>
                 <div class="footer">
-                    <p>&copy; 2026 Metra Market. All rights reserved.</p>
+                    <p>&copy; 2026 Mzansi Marketplace. All rights reserved.</p>
                 </div>
             </div>
         </body>
